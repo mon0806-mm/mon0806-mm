@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Manish Kalwar — OSINT Investigator & Disinformation Researcher</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:         #0A0F1E;
+      --bg2:        #0F1628;
+      --bg3:        #141D35;
+      --card:       #111827;
+      --border:     #1E2D4A;
+      --teal:       #00C9B1;
+      --teal-dim:   rgba(0,201,177,0.12);
+      --teal-glow:  rgba(0,201,177,0.25);
+      --white:      #F0F4FF;
+      --gray:       #8899BB;
+      --gray2:      #4A5D7A;
+      --mono:       'JetBrains Mono', monospace;
+      --sans:       'Inter', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--white);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2.5rem;
+      height: 58px;
+      background: rgba(10,15,30,0.92);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+    }
+    .nav-logo {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--teal);
+      letter-spacing: 0.05em;
+    }
+    .nav-links { display: flex; gap: 2rem; }
+    .nav-links a {
+      font-size: 13px;
+      color: var(--gray);
+      text-decoration: none;
+      letter-spacing: 0.03em;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--teal); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 6rem 2.5rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-grid {
+      position: absolute; inset: 0; z-index: 0;
+      background-image:
+        linear-gradient(rgba(0,201,177,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,201,177,0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse 80% 60% at 50% 50%, black 40%, transparent 100%);
+    }
+    .hero-content { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; width: 100%; }
+    .hero-eyebrow {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--teal);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      display: flex; align-items: center; gap: 0.75rem;
+    }
+    .hero-eyebrow::before {
+      content: '';
+      display: inline-block;
+      width: 28px; height: 1px;
+      background: var(--teal);
+    }
+    h1 {
+      font-family: var(--sans);
+      font-size: clamp(2.4rem, 6vw, 4.2rem);
+      font-weight: 600;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      color: var(--white);
+      margin-bottom: 1rem;
+    }
+    .hero-terminal {
+      font-family: var(--mono);
+      font-size: clamp(1rem, 2.5vw, 1.4rem);
+      color: var(--teal);
+      margin-bottom: 1.8rem;
+      min-height: 2em;
+    }
+    .cursor {
+      display: inline-block;
+      width: 2px; height: 1.1em;
+      background: var(--teal);
+      margin-left: 2px;
+      vertical-align: text-bottom;
+      animation: blink 1s step-end infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+    .hero-desc {
+      font-size: 16px;
+      color: var(--gray);
+      max-width: 580px;
+      margin-bottom: 2.5rem;
+      line-height: 1.8;
+    }
+    .hero-ctas { display: flex; flex-wrap: wrap; gap: 1rem; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.7rem 1.6rem;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      text-decoration: none;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--teal);
+      color: #0A0F1E;
+      border: 1px solid var(--teal);
+    }
+    .btn-primary:hover { background: transparent; color: var(--teal); }
+    .btn-outline {
+      background: transparent;
+      color: var(--gray);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { border-color: var(--teal); color: var(--teal); }
+
+    .hero-stats {
+      display: flex; flex-wrap: wrap; gap: 2.5rem;
+      margin-top: 4rem;
+      padding-top: 2.5rem;
+      border-top: 1px solid var(--border);
+    }
+    .stat-item { }
+    .stat-num {
+      font-family: var(--mono);
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--teal);
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 12px;
+      color: var(--gray);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-top: 0.3rem;
+    }
+
+    /* ── SECTIONS ── */
+    section { padding: 5rem 2.5rem; }
+    .section-inner { max-width: 860px; margin: 0 auto; }
+    .section-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--teal);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin-bottom: 0.6rem;
+    }
+    h2 {
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--white);
+      margin-bottom: 2.5rem;
+    }
+
+    /* ── ABOUT ── */
+    #about { background: var(--bg2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
+    .about-text p { color: var(--gray); margin-bottom: 1rem; font-size: 15px; line-height: 1.8; }
+    .about-text p strong { color: var(--white); font-weight: 500; }
+    .skills-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+    .skill-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--gray);
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 0.4rem 0.75rem;
+      letter-spacing: 0.02em;
+    }
+    .skill-tag::before { content: '▸ '; color: var(--teal); }
+
+    /* ── CLIENTS ── */
+    .clients-row {
+      display: flex; flex-wrap: wrap; gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .client-badge {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--teal);
+      background: var(--teal-dim);
+      border: 1px solid rgba(0,201,177,0.3);
+      border-radius: 3px;
+      padding: 0.4rem 1rem;
+      letter-spacing: 0.05em;
+    }
+
+    /* ── INVESTIGATIONS ── */
+    #investigations { background: var(--bg); }
+    .inv-grid { display: flex; flex-direction: column; gap: 1.2rem; }
+    .inv-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.6rem 1.8rem;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 0 1.5rem;
+      align-items: start;
+      transition: border-color 0.2s, background 0.2s;
+      text-decoration: none;
+    }
+    .inv-card:hover {
+      border-color: var(--teal);
+      background: var(--bg3);
+    }
+    .inv-id {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--teal);
+      letter-spacing: 0.1em;
+      padding-top: 3px;
+      white-space: nowrap;
+    }
+    .inv-title {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--white);
+      margin-bottom: 0.4rem;
+      line-height: 1.4;
+    }
+    .inv-desc { font-size: 13px; color: var(--gray); line-height: 1.6; }
+    .inv-meta {
+      display: flex; flex-direction: column; align-items: flex-end; gap: 0.4rem;
+    }
+    .inv-date {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--gray2);
+      white-space: nowrap;
+    }
+    .inv-arrow { color: var(--teal); font-size: 16px; }
+
+    /* ── HYBRIDDETECT ── */
+    #tool { background: var(--bg2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .tool-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; }
+    .tool-desc p { color: var(--gray); font-size: 15px; line-height: 1.8; margin-bottom: 1rem; }
+    .tool-desc p strong { color: var(--white); font-weight: 500; }
+    .score-bars { display: flex; flex-direction: column; gap: 1rem; }
+    .score-row { }
+    .score-label {
+      display: flex; justify-content: space-between;
+      font-size: 12px; margin-bottom: 0.4rem;
+    }
+    .score-name { color: var(--gray); }
+    .score-pct { font-family: var(--mono); color: var(--teal); }
+    .score-track {
+      height: 4px; background: var(--border); border-radius: 2px; overflow: hidden;
+    }
+    .score-fill {
+      height: 100%; background: var(--teal); border-radius: 2px;
+      transition: width 1s ease;
+    }
+    .terminal-block {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.2rem 1.5rem;
+      margin-top: 1.5rem;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.9;
+    }
+    .t-prompt { color: var(--teal); }
+    .t-cmd { color: var(--white); }
+    .t-out { color: var(--gray); }
+    .t-high { color: #FF6B6B; }
+    .t-ok { color: var(--teal); }
+
+    /* ── EXPERIENCE ── */
+    #experience { background: var(--bg); }
+    .exp-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2rem;
+    }
+    .exp-header {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      margin-bottom: 0.4rem;
+      flex-wrap: wrap; gap: 0.5rem;
+    }
+    .exp-role { font-size: 17px; font-weight: 600; color: var(--white); }
+    .exp-period {
+      font-family: var(--mono); font-size: 12px; color: var(--teal);
+      background: var(--teal-dim); border: 1px solid rgba(0,201,177,0.25);
+      padding: 0.2rem 0.7rem; border-radius: 3px;
+    }
+    .exp-company { font-size: 13px; color: var(--gray); margin-bottom: 1.2rem; }
+    .exp-company span { color: var(--teal); }
+    .exp-bullets { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
+    .exp-bullets li {
+      font-size: 14px; color: var(--gray); line-height: 1.7;
+      padding-left: 1.2rem; position: relative;
+    }
+    .exp-bullets li::before {
+      content: '–'; position: absolute; left: 0; color: var(--teal);
+    }
+    .exp-bullets li strong { color: var(--white); font-weight: 500; }
+    .exp-quote {
+      margin-top: 1.5rem;
+      padding: 1rem 1.2rem;
+      background: var(--teal-dim);
+      border-left: 2px solid var(--teal);
+      border-radius: 0 4px 4px 0;
+      font-size: 13px;
+      color: var(--gray);
+      font-style: italic;
+    }
+
+    /* ── CONTACT ── */
+    #contact { background: var(--bg2); border-top: 1px solid var(--border); }
+    .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; }
+    .contact-intro { color: var(--gray); font-size: 15px; line-height: 1.8; margin-bottom: 1.5rem; }
+    .contact-intro strong { color: var(--white); font-weight: 500; }
+    .contact-links { display: flex; flex-direction: column; gap: 0.8rem; }
+    .contact-link {
+      display: flex; align-items: center; gap: 1rem;
+      text-decoration: none;
+      padding: 0.9rem 1.2rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      transition: border-color 0.2s;
+    }
+    .contact-link:hover { border-color: var(--teal); }
+    .contact-link-icon { font-size: 18px; width: 24px; text-align: center; }
+    .contact-link-text { display: flex; flex-direction: column; }
+    .contact-link-label { font-size: 11px; color: var(--gray2); text-transform: uppercase; letter-spacing: 0.08em; font-family: var(--mono); }
+    .contact-link-val { font-size: 13px; color: var(--white); margin-top: 1px; }
+    .availability {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.8rem;
+    }
+    .avail-title { font-size: 15px; font-weight: 600; color: var(--white); margin-bottom: 1.2rem; }
+    .avail-item {
+      display: flex; align-items: flex-start; gap: 0.8rem;
+      margin-bottom: 0.8rem; font-size: 13px; color: var(--gray); line-height: 1.6;
+    }
+    .avail-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--teal); flex-shrink: 0; margin-top: 6px;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      padding: 2rem 2.5rem;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--gray2);
+      letter-spacing: 0.08em;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 680px) {
+      nav { padding: 0 1.2rem; }
+      .nav-links { gap: 1rem; }
+      section { padding: 3.5rem 1.2rem; }
+      .about-grid, .tool-grid, .contact-grid { grid-template-columns: 1fr; gap: 2rem; }
+      .inv-card { grid-template-columns: 1fr; gap: 0.5rem; }
+      .inv-meta { flex-direction: row; align-items: center; }
+      .hero-stats { gap: 1.5rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .cursor { animation: none; }
+      .score-fill { transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">MK // OSINT</div>
+  <div class="nav-links">
+    <a href="#about">About</a>
+    <a href="#investigations">Investigations</a>
+    <a href="#tool">HybridDetect</a>
+    <a href="#experience">Experience</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">OSINT Investigator & Disinformation Researcher</div>
+    <h1>Manish Kalwar</h1>
+    <div class="hero-terminal">
+      <span id="typewriter"></span><span class="cursor"></span>
+    </div>
+    <p class="hero-desc">
+      Mapping influence operations, synthetic media, and fraud networks across South Asian information ecosystems.
+      Published investigator. Builder of open-source detection tools. Seeking a research role in Europe.
+    </p>
+    <div class="hero-ctas">
+      <a href="#investigations" class="btn btn-primary">View Investigations</a>
+      <a href="https://github.com/mon0806-mm" target="_blank" class="btn btn-outline">GitHub ↗</a>
+      <a href="https://www.linkedin.com/in/manish-kalwar-77a752271" target="_blank" class="btn btn-outline">LinkedIn ↗</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num">5</div>
+        <div class="stat-label">Published Investigations</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">3</div>
+        <div class="stat-label">International Clients</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">1</div>
+        <div class="stat-label">Open-Source Tool</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">4+</div>
+        <div class="stat-label">Languages</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-inner">
+    <div class="section-label">// about</div>
+    <h2>South Asian OSINT — a gap most teams don't cover</h2>
+    <div class="about-grid">
+      <div class="about-text">
+        <p>
+          I investigate <strong>coordinated inauthentic behaviour (CIB)</strong>, synthetic media forensics,
+          and influence operation infrastructure across South Asian information ecosystems —
+          a geography significantly under-researched in European counter-disinformation work.
+        </p>
+        <p>
+          As the <strong>sole analyst</strong> at Team Karimganj, I delivered real-time threat intelligence
+          and disinformation monitoring for the World Economic Forum, FIFA, and A3M Global Monitoring
+          across live international events.
+        </p>
+        <p>
+          I am <strong>native or fluent in Hindi, Bengali, and Assamese</strong> — languages covering
+          over 400 million people and some of the world's most active disinformation ecosystems.
+          I build the tools I need when they don't exist.
+        </p>
+        <div class="clients-row" style="margin-top:1.5rem">
+          <span class="client-badge">World Economic Forum</span>
+          <span class="client-badge">FIFA</span>
+          <span class="client-badge">A3M Global Monitoring</span>
+        </div>
+      </div>
+      <div>
+        <p style="font-size:12px;color:var(--gray2);letter-spacing:0.1em;text-transform:uppercase;font-family:var(--mono);margin-bottom:0.8rem;">Core competencies</p>
+        <div class="skills-grid">
+          <span class="skill-tag">CIB Detection</span>
+          <span class="skill-tag">Synthetic Media</span>
+          <span class="skill-tag">Python Pipelines</span>
+          <span class="skill-tag">Network Analysis</span>
+          <span class="skill-tag">Telegram OSINT</span>
+          <span class="skill-tag">NLP Classification</span>
+          <span class="skill-tag">Threat Intelligence</span>
+          <span class="skill-tag">Link Analysis</span>
+          <span class="skill-tag">AI Fingerprinting</span>
+          <span class="skill-tag">Intelligence Reporting</span>
+          <span class="skill-tag">Election Integrity</span>
+          <span class="skill-tag">Fraud Infrastructure</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INVESTIGATIONS -->
+<section id="investigations">
+  <div class="section-inner">
+    <div class="section-label">// research output</div>
+    <h2>Five Published Investigations — 2026</h2>
+    <div class="inv-grid">
+
+      <a class="inv-card" href="https://www.linkedin.com/posts/manish-kalwar-77a752271_osint-report-1-ugcPost-7461429730072973312-Rfpu/" target="_blank">
+        <div class="inv-id">SIN-2026-001</div>
+        <div>
+          <div class="inv-title">Synthetic Influence Networks — AI-Driven Misinformation in South Asian Geopolitical Narratives</div>
+          <div class="inv-desc">Hybrid influence account detection methodology — account legitimacy depth scoring, activation asymmetry analysis, AI-generated content fingerprinting, and Telegram coordination layer architecture.</div>
+        </div>
+        <div class="inv-meta">
+          <div class="inv-date">May 2026</div>
+          <div class="inv-arrow">↗</div>
+        </div>
+      </a>
+
+      <a class="inv-card" href="https://www.linkedin.com/posts/manish-kalwar-77a752271_osint-report-2-ugcPost-7461739990859808768-2AyW/" target="_blank">
+        <div class="inv-id">DFE-2026-002</div>
+        <div>
+          <div class="inv-title">Dark Funnel Economics — Financial Architecture of Modern Online Fraud Infrastructure</div>
+          <div class="inv-desc">Five-stage dark funnel model, payment mule network recruitment, cryptocurrency laundering chains, and AI integration in modern fraud operations — mapped via blockchain flow tracking and Telegram monitoring.</div>
+        </div>
+        <div class="inv-meta">
+          <div class="inv-date">May 2026</div>
+          <div class="inv-arrow">↗</div>
+        </div>
+      </a>
+
+      <a class="inv-card" href="https://www.linkedin.com/posts/manish-kalwar-77a752271_osint-report-3-ugcPost-7465776974901293058-K4np/" target="_blank">
+        <div class="inv-id">SEM-2026-003</div>
+        <div>
+          <div class="inv-title">SYNTH-ID — AI-Generated Synthetic Media Detection Framework for Election Interference</div>
+          <div class="inv-desc">Six-layer OSINT detection and attribution framework for synthetic audio, video, and image artefacts deployed in electoral disinformation campaigns. Submitted as conference proposal to Disinfo2026, Vilnius.</div>
+        </div>
+        <div class="inv-meta">
+          <div class="inv-date">May 2026</div>
+          <div class="inv-arrow">↗</div>
+        </div>
+      </a>
+
+      <a class="inv-card" href="https://www.linkedin.com/pulse/inside-indias-shadow-job-scam-networks-osint-manish-kalwar-r7etc/" target="_blank">
+        <div class="inv-id">JSN-2026-004</div>
+        <div>
+          <div class="inv-title">Inside India's Shadow Job Scam Networks — OSINT Mapping of Social-Engineering Fraud Infrastructure</div>
+          <div class="inv-desc">Three-platform fraud architecture mapped across Instagram, WhatsApp, and Telegram — covering victim acquisition, payment funnel architecture, and cross-platform amplification targeting Indian youth.</div>
+        </div>
+        <div class="inv-meta">
+          <div class="inv-date">Jun 2026</div>
+          <div class="inv-arrow">↗</div>
+        </div>
+      </a>
+
+      <a class="inv-card" href="https://www.linkedin.com/pulse/held-without-arrest-hidden-cybercrime-system-victims-through-kalwar-zhgyf/" target="_blank">
+        <div class="inv-id">DAF-2026-005</div>
+        <div>
+          <div class="inv-title">Held Without Arrest — The Hidden Cybercrime System Behind India's Digital Arrest Fraud</div>
+          <div class="inv-desc">Five-phase operational lifecycle of coercive digital arrest fraud — mapping transnational trafficking-enabled labour supply, domestic mule networks, and hawala laundering infrastructure across Myanmar/Cambodia compounds.</div>
+        </div>
+        <div class="inv-meta">
+          <div class="inv-date">Jun 2026</div>
+          <div class="inv-arrow">↗</div>
+        </div>
+      </a>
+
+    </div>
+    <div style="margin-top:1.5rem">
+      <a href="https://github.com/mon0806-mm/osint-investigations" target="_blank" class="btn btn-outline">Full Research Repository on GitHub ↗</a>
+    </div>
+  </div>
+</section>
+
+<!-- HYBRIDDETECT -->
+<section id="tool">
+  <div class="section-inner">
+    <div class="section-label">// open-source tool</div>
+    <h2>HybridDetect</h2>
+    <div class="tool-grid">
+      <div class="tool-desc">
+        <p>
+          <strong>Automated hybrid influence account detection</strong> across social media platforms.
+          Scores accounts across three independent dimensions to identify accounts that blend
+          authentic history with AI-generated activation bursts — defeating standard bot-detection heuristics.
+        </p>
+        <p>
+          Built in Python. No external dependencies. Accepts JSON/CSV input.
+          Outputs a structured JSON score report per account with ORGANIC / SUSPICIOUS / HIGH_RISK verdicts.
+        </p>
+        <div class="score-bars" style="margin-top:1.5rem">
+          <div class="score-row">
+            <div class="score-label">
+              <span class="score-name">Account History Depth</span>
+              <span class="score-pct">30%</span>
+            </div>
+            <div class="score-track"><div class="score-fill" style="width:30%"></div></div>
+          </div>
+          <div class="score-row">
+            <div class="score-label">
+              <span class="score-name">Activation Asymmetry</span>
+              <span class="score-pct">40%</span>
+            </div>
+            <div class="score-track"><div class="score-fill" style="width:40%"></div></div>
+          </div>
+          <div class="score-row">
+            <div class="score-label">
+              <span class="score-name">Content Authenticity</span>
+              <span class="score-pct">30%</span>
+            </div>
+            <div class="score-track"><div class="score-fill" style="width:30%"></div></div>
+          </div>
+        </div>
+        <div style="margin-top:1.5rem">
+          <a href="https://github.com/mon0806-mm/hybriddetect" target="_blank" class="btn btn-primary">View on GitHub ↗</a>
+        </div>
+      </div>
+      <div>
+        <div class="terminal-block">
+          <div><span class="t-prompt">$ </span><span class="t-cmd">hybriddetect sample_input.json results.json --verbose</span></div>
+          <div class="t-out">[HybridDetect v2.0.0] Accounts loaded: 3</div>
+          <div><span class="t-out">[0001] @organic_user     hybrid=</span><span class="t-ok">7.5   ORGANIC</span></div>
+          <div><span class="t-out">[0002] @hybrid_account   hybrid=</span><span class="t-high">71.6  HIGH_RISK</span></div>
+          <div><span class="t-out">[0003] @suspicious_mid   hybrid=</span><span class="t-out">21.3  ORGANIC</span></div>
+          <br/>
+          <div class="t-out">════════════════════════════════════</div>
+          <div class="t-out">  Accounts analysed : 3</div>
+          <div><span class="t-out">  HIGH_RISK         : 1  (</span><span class="t-high">33%</span><span class="t-out">)</span></div>
+          <div><span class="t-out">  ORGANIC           : 2  (</span><span class="t-ok">66%</span><span class="t-out">)</span></div>
+          <div class="t-out">════════════════════════════════════</div>
+          <br/>
+          <div><span class="t-ok">[OK] </span><span class="t-out">Results saved to: results.json</span></div>
+        </div>
+        <div style="margin-top:1rem;font-family:var(--mono);font-size:11px;color:var(--gray2);">
+          Methodology published in SIN-2026-001 · MIT licence
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-inner">
+    <div class="section-label">// experience</div>
+    <h2>Professional Background</h2>
+    <div class="exp-card">
+      <div class="exp-header">
+        <div class="exp-role">OSINT Analyst & Threat Intelligence Researcher</div>
+        <div class="exp-period">Jul 2023 — Jul 2024</div>
+      </div>
+      <div class="exp-company">Team Karimganj · Karimganj, Assam, India · <span>Sole analyst on a three-client mandate</span></div>
+      <ul class="exp-bullets">
+        <li>Designed and executed multi-platform OSINT monitoring frameworks for the <strong>World Economic Forum</strong>, <strong>FIFA (World Cup 2023)</strong>, and <strong>A3M Global Monitoring</strong> — as the sole analyst delivering real-time threat detection under live-event deadlines.</li>
+        <li>Conducted hate speech and disinformation monitoring across <strong>Telegram, X/Twitter, and Facebook</strong> using CIB detection methodology and keyword/network behaviour analysis.</li>
+        <li>Classified South Asian and global geopolitical risk events on a structured <strong>5-tier hazard scale</strong> aligned with A3M Global Monitoring System standards.</li>
+        <li>Applied <strong>NLP-assisted content classification</strong> and AI-content fingerprinting to detect synthetic media and hybrid accounts — methodology later formalised in SIN-2026-001.</li>
+      </ul>
+      <div class="exp-quote">
+        "We recognise your professionalism and acknowledge that you are one of the best analysts on our team."
+        <br/><strong style="color:var(--white);font-style:normal;font-size:12px;display:block;margin-top:0.5rem;">— Partha Das, Project Manager, Team Karimganj</strong>
+      </div>
+    </div>
+    <div style="margin-top:1.5rem;font-size:13px;color:var(--gray);">
+      B.Tech, Computer Science & Engineering — Assam University, Silchar (2020–2024) · CGPA 7.86 · <span style="color:var(--teal)">EU-recognised Anabin H+</span>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-inner">
+    <div class="section-label">// contact</div>
+    <h2>Open to Opportunities in Europe</h2>
+    <div class="contact-grid">
+      <div>
+        <p class="contact-intro">
+          I am <strong>actively seeking full-time, contract, or fellowship roles</strong> in disinformation research,
+          OSINT investigation, or threat intelligence — based in Germany, Netherlands, or broader EU.
+          I am self-funding relocation and <strong>require only a job offer letter</strong> for visa documentation.
+          No sponsorship cost to the employer.
+        </p>
+        <div class="contact-links">
+          <a href="mailto:manishkalwar0806@gmail.com" class="contact-link">
+            <span class="contact-link-icon">✉</span>
+            <div class="contact-link-text">
+              <span class="contact-link-label">Email</span>
+              <span class="contact-link-val">manishkalwar0806@gmail.com</span>
+            </div>
+          </a>
+          <a href="https://www.linkedin.com/in/manish-kalwar-77a752271" target="_blank" class="contact-link">
+            <span class="contact-link-icon">in</span>
+            <div class="contact-link-text">
+              <span class="contact-link-label">LinkedIn</span>
+              <span class="contact-link-val">linkedin.com/in/manish-kalwar-77a752271</span>
+            </div>
+          </a>
+          <a href="https://github.com/mon0806-mm" target="_blank" class="contact-link">
+            <span class="contact-link-icon">⌥</span>
+            <div class="contact-link-text">
+              <span class="contact-link-label">GitHub</span>
+              <span class="contact-link-val">github.com/mon0806-mm</span>
+            </div>
+          </a>
+        </div>
+      </div>
+      <div class="availability">
+        <div class="avail-title">Availability & Status</div>
+        <div class="avail-item"><div class="avail-dot"></div><span>Open to full-time, contract, freelance, and fellowship arrangements</span></div>
+        <div class="avail-item"><div class="avail-dot"></div><span>Available to relocate to Europe within 2–3 months of offer</span></div>
+        <div class="avail-item"><div class="avail-dot"></div><span>Self-funding relocation — no visa sponsorship cost to employer</span></div>
+        <div class="avail-item"><div class="avail-dot"></div><span>B.Tech Computer Science confirmed Anabin H+ EU equivalent</span></div>
+        <div class="avail-item"><div class="avail-dot"></div><span>Attending Disinfo2026 — Vilnius, Lithuania — October 2026</span></div>
+        <div class="avail-item"><div class="avail-dot"></div><span>German A2, actively progressing to B1</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  MANISH KALWAR &nbsp;·&nbsp; OSINT INVESTIGATOR &nbsp;·&nbsp; KARIMGANJ, ASSAM, INDIA &nbsp;·&nbsp; 2026
+</footer>
+
+<script>
+  // Typewriter effect
+  const lines = [
+    "Mapping hybrid influence networks...",
+    "Detecting AI-generated content...",
+    "Tracing fraud infrastructure...",
+    "Investigating election interference...",
+    "Analysing CIB across Telegram & X...",
+  ];
+  let li = 0, ci = 0, deleting = false;
+  const el = document.getElementById('typewriter');
+
+  function type() {
+    const current = lines[li];
+    if (!deleting) {
+      el.textContent = current.slice(0, ++ci);
+      if (ci === current.length) {
+        deleting = true;
+        setTimeout(type, 2000);
+        return;
+      }
+    } else {
+      el.textContent = current.slice(0, --ci);
+      if (ci === 0) {
+        deleting = false;
+        li = (li + 1) % lines.length;
+      }
+    }
+    setTimeout(type, deleting ? 35 : 65);
+  }
+  type();
+
+  // Animate score bars on scroll
+  const bars = document.querySelectorAll('.score-fill');
+  const widths = ['30%','40%','30%'];
+  bars.forEach(b => b.style.width = '0%');
+
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        bars.forEach((b,i) => b.style.width = widths[i]);
+        obs.disconnect();
+      }
+    });
+  }, { threshold: 0.3 });
+  const toolSec = document.getElementById('tool');
+  if (toolSec) obs.observe(toolSec);
+</script>
+</body>
+</html>
